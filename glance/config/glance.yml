@@ -1,0 +1,20 @@
+server:
+  proxied: true
+
+pages:
+  - $include: startup.yml
+  - $include: home.yml
+  # Add more pages here:
+  # - name: Your page name
+  #   columns:
+  #     - size: small
+  #       widgets:
+  #         # Add widgets here
+
+  #     - size: full
+  #       widgets:
+  #         # Add widgets here
+
+  #     - size: small
+  #       widgets:
+  #         # Add widgets here

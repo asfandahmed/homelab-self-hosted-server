@@ -1,0 +1,28 @@
+- name: Startup
+  size: slim
+  columns:
+    - size: small
+      widgets:
+        - type: dns-stats
+          service: pihole-v6
+          url: http://pihole
+          password: admin-admin
+          allow-insecure: true
+        - type: server-stats
+          servers:
+            - type: local
+              hide-mountpoints-by-default: true
+              name: Services
+              mountpoints:
+                "/":
+                  hide: false
+                "/mnt/data":
+                  hide: false
+
+    - size: full
+      widgets:
+        - type: docker-containers
+          hide-by-default: false
+
+    - size: small
+      widgets:

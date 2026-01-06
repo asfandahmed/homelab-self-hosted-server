@@ -1,0 +1,95 @@
+networks:
+  dns_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.23.0.0/24
+  proxy:
+    external: true
+
+services:
+  proxy:
+    container_name: proxy
+    build:
+      context: ./proxy
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '81:81'
+      - '443:443'
+    volumes:
+     - ./proxy/data:/data
+     - ./proxy/letsencrypt:/etc/letsencrypt
+
+  glance:
+    container_name: glance
+    build:
+      context: ./glance
+    restart: unless-stopped
+    volumes:
+      - ./glance/config:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - 8080:8080
+    dns:
+      - 172.23.0.3
+    networks:
+      dns_net:
+        ipv4_address: 172.23.0.5
+    depends_on:
+      - pihole
+      - proxy
+
+  # More info at https://github.com/pi-hole/docker-pi-hole/ and https://docs.pi-hole.net/
+  pihole:
+    container_name: pihole
+    build:
+      context: ./pihole
+    ports:
+      # DNS Ports
+      - "53:53/tcp"
+      - "53:53/udp"
+      # Default HTTP Port
+      - "8081:80/tcp"
+      # Default HTTPs Port. FTL will generate a self-signed certificate
+      - "8443:443/tcp"
+      # Uncomment the below if using Pi-hole as your DHCP Server
+      #- "67:67/udp"
+      # Uncomment the line below if you are using Pi-hole as your NTP server
+      #- "123:123/udp"
+    networks:
+      dns_net:
+        ipv4_address: 172.23.0.3
+    # Volumes store your data between container upgrades
+    volumes:
+      # For persisting Pi-hole's databases and common configuration file
+      - './pihole/etc-pihole:/etc/pihole'
+      - './pihole/resolv.conf:/etc/resolv.conf'
+      # Uncomment the below if you have custom dnsmasq config files that you want to persist. Not needed for most starting fresh with Pi-hole v6. If you're upgrading from v5 you and have used this directory before, you should keep it enabled for the first v6 container start to allow for a complete migration. It can be removed afterwards. Needs environment variable FTLCONF_misc_etc_dnsmasq_d: 'true'
+      - './pihole/etc-dnsmasq.d:/etc/dnsmasq.d'
+    cap_add:
+      # See https://github.com/pi-hole/docker-pi-hole#note-on-capabilities
+      # Required if you are using Pi-hole as your DHCP server, else not needed
+      - NET_ADMIN
+      # Required if you are using Pi-hole as your NTP client to be able to set the host's system time
+      - SYS_TIME
+      # Optional, if Pi-hole should get some more processing time
+      - SYS_NICE
+    restart: unless-stopped
+
+  unbound:
+    container_name: unbound
+    build:
+      context: ./unbound
+    networks:
+      dns_net:
+        ipv4_address: 172.23.0.4
+    volumes:
+      - ./unbound/etc-unbound:/opt/unbound/etc/unbound
+      - ./unbound/named.root:/opt/unbound/etc/unbound/root.hints
+    ports:
+      - '5053:53/tcp'
+      - '5053:53/udp'
+    restart: unless-stopped
+    depends_on:
+      - pihole

@@ -1,0 +1,14 @@
+# proxy configuration files
+proxy/data/*
+proxy/letsencrypt/*
+
+# Ignore Pi-hole configuration files
+pihole/etc-pihole/*
+pihole/etc-dnsmasq.d/*
+resolv.conf
+
+# Ignore unbound configuration files
+unbound/etc-unbound/*
+unbound/named.root
+
+
