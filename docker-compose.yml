@@ -91,5 +91,3 @@ services:
       - '5053:53/tcp'
       - '5053:53/udp'
     restart: unless-stopped
-    depends_on:
-      - pihole
