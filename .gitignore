@@ -11,4 +11,5 @@ resolv.conf
 unbound/etc-unbound/*
 unbound/named.root
 
+.env
 

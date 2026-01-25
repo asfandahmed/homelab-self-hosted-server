@@ -25,6 +25,8 @@ services:
     container_name: glance
     build:
       context: ./glance
+    env_file:
+      - ./glance/.env
     restart: unless-stopped
     volumes:
       - ./glance/config:/app/config
@@ -45,6 +47,8 @@ services:
     container_name: pihole
     build:
       context: ./pihole
+    env_file:
+      - ./pihole/.env
     ports:
       # DNS Ports
       - "53:53/tcp"

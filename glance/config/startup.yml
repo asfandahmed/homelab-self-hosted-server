@@ -6,7 +6,7 @@
         - type: dns-stats
           service: pihole-v6
           url: http://pihole
-          password: admin-admin
+          password: ${PIHOLE_PASSWORD}
           allow-insecure: true
         - type: server-stats
           servers:
