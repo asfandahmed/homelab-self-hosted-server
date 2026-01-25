@@ -142,8 +142,8 @@ The Unbound configuration is located at `./unbound/etc-unbound/unbound.conf`. Th
 
 ```yaml
 server:
-    # Network - listens on port 5053 internally, mapped to 53 externally
-    interface: 0.0.0.0@5053
+    # Network - listens on port 53 internally
+    interface: 0.0.0.0
     port: 53
     
     # Caching - tuned for Raspberry Pi memory
