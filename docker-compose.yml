@@ -95,3 +95,17 @@ services:
       - '5053:53/tcp'
       - '5053:53/udp'
     restart: unless-stopped
+
+  grafana:
+    container_name: grafana
+    build:
+      context: ./grafana
+    user: "472:472"
+    networks:
+      dns_net:
+        ipv4_address: 172.23.0.6
+    volumes:
+      - ./grafana/storage:/var/lib/grafana
+    ports:
+      - '3000:3000'
+    restart: unless-stopped

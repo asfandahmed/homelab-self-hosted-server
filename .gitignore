@@ -11,5 +11,8 @@ resolv.conf
 unbound/etc-unbound/*
 unbound/named.root
 
+# Ignore grafana storage
+grafana/storage/*
+
 .env
 
