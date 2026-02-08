@@ -14,5 +14,11 @@ unbound/named.root
 # Ignore grafana storage
 grafana/storage/*
 
+# Ignore loki data folder
+loki/data/*
+
+# Ignore prometheus-data
+prometheus/prometheus-data/*
+
 .env
 

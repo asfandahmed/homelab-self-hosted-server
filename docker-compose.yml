@@ -106,6 +106,100 @@ services:
         ipv4_address: 172.23.0.6
     volumes:
       - ./grafana/storage:/var/lib/grafana
+      - ./pihole/etc-pihole:/etc/pihole:ro
     ports:
       - '3000:3000'
+    restart: unless-stopped
+
+  prometheus:
+    container_name: prometheus
+    build:
+      context: ./prometheus
+    user: "65534:65534"
+    networks:
+      dns_net:
+        ipv4_address: 172.23.0.7
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/prometheus-data:/prometheus
+    ports:
+      - '9090:9090'
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    restart: unless-stopped
+  
+  cadvisor:
+    build:
+      context: ./cadvisor
+    container_name: cadvisor
+    networks:
+      dns_net:
+        ipv4_address: 172.23.0.8
+    ports:
+      - "8082:8080"
+    volumes:
+        - /:/rootfs:ro
+        - /var/run:/var/run:ro
+        - /sys:/sys:ro
+        - /var/lib/docker/:/var/lib/docker:ro
+        - /sys/fs/cgroup:/sys/fs/cgroup:ro
+        - /var/run/docker.sock:/var/run/docker.sock:ro 
+    privileged: true
+    command:
+      - '--docker_only=true' 
+    restart: unless-stopped
+
+  node-exporter:
+    build:
+      context: ./node-exporter
+    container_name: node-exporter
+    networks:
+      dns_net:
+        ipv4_address: 172.23.0.9
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    restart: unless-stopped
+
+  loki:
+    build:
+      context: ./loki
+    container_name: loki
+    networks:
+      dns_net:
+        ipv4_address: 172.23.0.10
+    ports:
+      - "3100:3100"
+    user: "10001:10001"
+    volumes:
+      - ./loki/config:/etc/loki
+      - ./loki/data:/loki
+    command: -config.file=/etc/loki/loki.yml
+    restart: unless-stopped
+
+  promtail:
+    build:
+      context: ./promtail
+    container_name: promtail
+    networks:
+      dns_net:
+        ipv4_address: 172.23.0.11
+    ports:
+      - "9080:9080"
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./promtail/config:/etc/promtail
+    command: -config.file=/etc/promtail/promtail.yml      
     restart: unless-stopped
