@@ -203,3 +203,23 @@ services:
       - ./promtail/config:/etc/promtail
     command: -config.file=/etc/promtail/promtail.yml      
     restart: unless-stopped
+
+  # Home Assistant - Smart home automation platform
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    privileged: true
+    network_mode: host
+    volumes:
+      - ./homeassistant/config:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+    environment:
+      - TZ=Australia/Melbourne
+    # Labels for Glance dashboard integration
+    labels:
+      - "glance.name=Home Assistant"
+      - "glance.icon=https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg"
+      - "glance.description=Smart home automation platform"
+      - "glance.url=http://homeassistant.tars.home:8123"
